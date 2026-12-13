@@ -2,6 +2,7 @@
 const KEY = "selavu-transactions";
 let transactions = load();
 let editingId = null;
+let chartInstance = null;
 
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || []; }
@@ -14,7 +15,8 @@ const $ = (id) => document.getElementById(id);
 const titleEl = $("title"), amountEl = $("amount"), typeEl = $("type"),
       categoryEl = $("category"), dateEl = $("date"), errorEl = $("error"),
       listEl = $("list"), emptyEl = $("empty"), filterEl = $("filter"),
-      monthEl = $("month"), chartEmpty = $("chartEmpty"), canvas = $("chart");
+      monthEl = $("month"), chartEmpty = $("chartEmpty"),
+      chartBox = $("chartBox"), canvas = $("chart");
 
 dateEl.valueAsDate = new Date();
 
@@ -90,9 +92,7 @@ function buildMonthOptions() {
   const year = new Date().getFullYear();
   const keys = new Set();
 
-  // Indha varushathoda ella 12 months
   for (let m = 1; m <= 12; m++) keys.add(`${year}-${String(m).padStart(2, "0")}`);
-  // Data irukkura vera months (pazhaya varusham-um)
   transactions.forEach((t) => keys.add(t.date.slice(0, 7)));
 
   const sorted = [...keys].sort().reverse();
@@ -153,35 +153,44 @@ function sum(list, type) {
   return list.filter((t) => t.type === type).reduce((s, t) => s + t.amount, 0);
 }
 
-// ---------- Chart ----------
+// ---------- Chart (Chart.js doughnut) ----------
+const COLORS = ["#0f6b63", "#e07a3f", "#3b82c4", "#c8402f", "#8a5fbf", "#d4a72c", "#6a7b79"];
+
 function drawChart(list) {
   const totals = {};
   list.filter((t) => t.type === "expense")
     .forEach((t) => (totals[t.category] = (totals[t.category] || 0) + t.amount));
   const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
 
+  const hasData = entries.length > 0 && typeof Chart !== "undefined";
+  chartBox.style.display = hasData ? "block" : "none";
   chartEmpty.style.display = entries.length ? "none" : "block";
-  canvas.style.display = entries.length ? "block" : "none";
-  if (!entries.length) return;
 
-  canvas.height = Math.max(entries.length * 36, 60);
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+  if (!hasData) return;
 
-  const css = getComputedStyle(document.documentElement);
-  const accent = css.getPropertyValue("--accent").trim();
-  const ink = css.getPropertyValue("--ink").trim();
-  const max = entries[0][1];
-  const rowH = 36;
-  ctx.font = "14px Segoe UI, sans-serif";
-  ctx.textBaseline = "middle";
+  const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
 
-  entries.forEach(([cat, val], i) => {
-    const y = i * rowH + rowH / 2;
-    const w = (val / max) * 380;
-    ctx.fillStyle = ink; ctx.fillText(cat, 0, y);
-    ctx.fillStyle = accent; ctx.fillRect(100, y - 9, w, 18);
-    ctx.fillStyle = ink; ctx.fillText(rupee(val), 108 + w, y);
+  chartInstance = new Chart(canvas, {
+    type: "doughnut",
+    data: {
+      labels: entries.map(([cat]) => cat),
+      datasets: [{
+        data: entries.map(([, val]) => val),
+        backgroundColor: entries.map((_, i) => COLORS[i % COLORS.length]),
+        borderWidth: 0,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "right", labels: { color: ink } },
+        tooltip: {
+          callbacks: { label: (ctx) => ` ${ctx.label}: ${rupee(ctx.parsed)}` },
+        },
+      },
+    },
   });
 }
 

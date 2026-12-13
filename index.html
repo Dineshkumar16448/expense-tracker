@@ -40,7 +40,9 @@
 
     <section class="panel">
       <h2>Expense by category</h2>
-      <canvas id="chart" width="600" height="220"></canvas>
+      <div id="chartBox" class="chart-box">
+        <canvas id="chart"></canvas>
+      </div>
       <p id="chartEmpty" class="empty">Expense add pannunga, chart inga varum.</p>
     </section>
 
@@ -61,6 +63,8 @@
       <p id="empty" class="empty">Innum transaction illa. Mela oru entry add pannunga.</p>
     </section>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
