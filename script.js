@@ -154,7 +154,7 @@ function sum(list, type) {
 }
 
 // ---------- Chart (Chart.js doughnut) ----------
-const COLORS = ["#0f6b63", "#e07a3f", "#3b82c4", "#c8402f", "#8a5fbf", "#d4a72c", "#6a7b79"];
+const COLORS = ["#1fa396", "#e07a3f", "#3b82c4", "#c8402f", "#8a5fbf", "#d4a72c", "#6a7b79"];
 
 function drawChart(list) {
   const totals = {};
@@ -209,3 +209,24 @@ $("csvBtn").addEventListener("click", () => {
 });
 
 render();
+
+// ---------- Dark mode toggle ----------
+const themeBtn = $("themeBtn");
+const THEME_KEY = "selavu-theme";
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeBtn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+  render(); // chart colors-um maaranum
+}
+
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem(THEME_KEY, next); } catch {}
+  applyTheme(next);
+});
+
+let savedTheme = null;
+try { savedTheme = localStorage.getItem(THEME_KEY); } catch {}
+const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
