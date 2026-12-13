@@ -1,6 +1,7 @@
 // ---------- State ----------
 const KEY = "selavu-transactions";
 let transactions = load();
+let editingId = null;
 
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || []; }
@@ -19,7 +20,7 @@ dateEl.valueAsDate = new Date();
 
 const rupee = (n) => "₹" + n.toLocaleString("en-IN");
 
-// ---------- Add ----------
+// ---------- Add / Update ----------
 $("addBtn").addEventListener("click", () => {
   const title = titleEl.value.trim();
   const amount = Number(amountEl.value);
@@ -28,25 +29,56 @@ $("addBtn").addEventListener("click", () => {
   if (!amount || amount <= 0) return (errorEl.textContent = "Sariyaana amount podunga.");
   errorEl.textContent = "";
 
-  transactions.push({
-    id: Date.now(),
+  const data = {
     title, amount,
     type: typeEl.value,
     category: categoryEl.value,
     date: dateEl.value || new Date().toISOString().slice(0, 10),
-  });
+  };
+
+  if (editingId) {
+    transactions = transactions.map((t) => (t.id === editingId ? { ...t, ...data } : t));
+  } else {
+    transactions.push({ id: Date.now(), ...data });
+  }
   save();
-  titleEl.value = ""; amountEl.value = "";
+  resetForm();
   render();
 });
 
-// ---------- Delete (event delegation) ----------
+function resetForm() {
+  editingId = null;
+  titleEl.value = "";
+  amountEl.value = "";
+  dateEl.valueAsDate = new Date();
+  $("addBtn").textContent = "Add";
+}
+
+// ---------- Edit & Delete (event delegation) ----------
 listEl.addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-id]");
-  if (!btn) return;
-  transactions = transactions.filter((t) => t.id !== Number(btn.dataset.id));
-  save();
-  render();
+  const delBtn = e.target.closest(".del");
+  const editBtn = e.target.closest(".edit");
+
+  if (delBtn) {
+    const id = Number(delBtn.dataset.id);
+    transactions = transactions.filter((t) => t.id !== id);
+    if (editingId === id) resetForm();
+    save();
+    render();
+  }
+
+  if (editBtn) {
+    const t = transactions.find((x) => x.id === Number(editBtn.dataset.id));
+    titleEl.value = t.title;
+    amountEl.value = t.amount;
+    typeEl.value = t.type;
+    categoryEl.value = t.category;
+    dateEl.value = t.date;
+    editingId = t.id;
+    $("addBtn").textContent = "Update";
+    titleEl.focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 });
 
 filterEl.addEventListener("change", render);
@@ -71,9 +103,9 @@ function render() {
       <div class="info"><strong></strong><small></small></div>
       <div class="right">
         <span class="${t.type === "income" ? "green" : "red"}">${sign}${rupee(t.amount)}</span>
+        <button class="edit" data-id="${t.id}" aria-label="Edit">✎</button>
         <button class="del" data-id="${t.id}" aria-label="Delete">✕</button>
       </div>`;
-    // textContent use pannuradhu XSS-la irundhu kaapaathum
     li.querySelector("strong").textContent = t.title;
     li.querySelector("small").textContent = `${t.category} • ${t.date}`;
     listEl.appendChild(li);
@@ -86,25 +118,26 @@ function sum(type) {
   return transactions.filter((t) => t.type === type).reduce((s, t) => s + t.amount, 0);
 }
 
-// ---------- Chart (plain canvas, library vendaam) ----------
+// ---------- Chart ----------
 function drawChart() {
   const totals = {};
   transactions.filter((t) => t.type === "expense")
     .forEach((t) => (totals[t.category] = (totals[t.category] || 0) + t.amount));
   const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
 
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
   chartEmpty.style.display = entries.length ? "none" : "block";
   canvas.style.display = entries.length ? "block" : "none";
   if (!entries.length) return;
+
+  canvas.height = Math.max(entries.length * 36, 60);
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   const css = getComputedStyle(document.documentElement);
   const accent = css.getPropertyValue("--accent").trim();
   const ink = css.getPropertyValue("--ink").trim();
   const max = entries[0][1];
-  canvas.height = Math.max(entries.length * 36, 60);
-const rowH = 36;
+  const rowH = 36;
   ctx.font = "14px Segoe UI, sans-serif";
   ctx.textBaseline = "middle";
 
