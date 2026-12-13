@@ -1,16 +1,16 @@
 # Selavu – Expense Tracker
 
-A simple and responsive expense tracker built with HTML, CSS and vanilla JavaScript. Track income and expenses, view category-wise spending, and export data as CSV.
+A simple and responsive expense tracker built with HTML, CSS and vanilla JavaScript. Track income and expenses, filter by month, view category-wise spending in a chart, and export data as CSV.
 
 **Live Demo:** https://dineshkumar16448.github.io/expense-tracker/
 
 ## Features
 
-- Add income and expense transactions with category and date
+- Add, edit and delete income and expense transactions
 - Live balance, income and expense summary
-- Category-wise expense chart (drawn with HTML Canvas)
-- Filter transactions by type
-- Delete transactions
+- Monthly filter with a dynamic month dropdown
+- Category-wise doughnut chart (Chart.js)
+- Filter transactions by type (income / expense)
 - Export data as CSV
 - Data saved in browser using localStorage
 - Responsive layout with automatic dark mode
@@ -19,7 +19,8 @@ A simple and responsive expense tracker built with HTML, CSS and vanilla JavaScr
 
 - HTML5
 - CSS3 (CSS variables, Grid, Flexbox, media queries)
-- JavaScript (ES6, DOM manipulation, localStorage, Canvas API)
+- JavaScript (ES6, DOM manipulation, localStorage)
+- Chart.js
 
 ## How to Run
 
@@ -28,8 +29,8 @@ A simple and responsive expense tracker built with HTML, CSS and vanilla JavaScr
 
 ## Future Improvements
 
-- Edit transactions
-- Monthly filter and budget limits
+- Budget limits per category
+- Dark mode toggle button
 - React version
 - Backend with user login (Node.js + MongoDB)
 
