@@ -13,7 +13,8 @@ A simple and responsive expense tracker built with HTML, CSS and vanilla JavaScr
 - Filter transactions by type (income / expense)
 - Export data as CSV
 - Data saved in browser using localStorage
-- Responsive layout with automatic dark mode
+- Dark / light mode toggle (saved in localStorage)
+- Responsive layout
 
 ## Tech Stack
 
@@ -30,11 +31,10 @@ A simple and responsive expense tracker built with HTML, CSS and vanilla JavaScr
 ## Future Improvements
 
 - Budget limits per category
-- Dark mode toggle button
 - React version
 - Backend with user login (Node.js + MongoDB)
 
 ## Author
 
-Dineshkumar
+Dineshkumar  
 GitHub: [@Dineshkumar16448](https://github.com/Dineshkumar16448)
