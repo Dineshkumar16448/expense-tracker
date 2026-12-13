@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selavu – Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Selavu</h1>
+      <p>Unga selavu, unga kanakku.</p>
+    </header>
+
+    <section class="summary">
+      <div class="box balance"><span>Balance</span><strong id="balance">₹0</strong></div>
+      <div class="box"><span>Income</span><strong id="income" class="green">₹0</strong></div>
+      <div class="box"><span>Expense</span><strong id="expense" class="red">₹0</strong></div>
+    </section>
+
+    <section class="panel">
+      <h2>Add transaction</h2>
+      <div class="form">
+        <input id="title" type="text" placeholder="Title (e.g. Biriyani)">
+        <input id="amount" type="number" min="1" placeholder="Amount ₹">
+        <select id="type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+        <select id="category">
+          <option>Food</option><option>Travel</option><option>Shopping</option>
+          <option>Bills</option><option>Education</option><option>Salary</option><option>Other</option>
+        </select>
+        <input id="date" type="date">
+        <button id="addBtn">Add</button>
+      </div>
+      <p id="error" class="error"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Expense by category</h2>
+      <canvas id="chart" width="600" height="220"></canvas>
+      <p id="chartEmpty" class="empty">Expense add pannunga, chart inga varum.</p>
+    </section>
+
+    <section class="panel">
+      <div class="list-head">
+        <h2>Transactions</h2>
+        <div class="tools">
+          <select id="filter">
+            <option value="all">All</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+          <button id="csvBtn" class="ghost">Export CSV</button>
+        </div>
+      </div>
+      <ul id="list"></ul>
+      <p id="empty" class="empty">Innum transaction illa. Mela oru entry add pannunga.</p>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
