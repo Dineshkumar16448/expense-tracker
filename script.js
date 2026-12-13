@@ -14,7 +14,7 @@ const $ = (id) => document.getElementById(id);
 const titleEl = $("title"), amountEl = $("amount"), typeEl = $("type"),
       categoryEl = $("category"), dateEl = $("date"), errorEl = $("error"),
       listEl = $("list"), emptyEl = $("empty"), filterEl = $("filter"),
-      chartEmpty = $("chartEmpty"), canvas = $("chart");
+      monthEl = $("month"), chartEmpty = $("chartEmpty"), canvas = $("chart");
 
 dateEl.valueAsDate = new Date();
 
@@ -82,16 +82,48 @@ listEl.addEventListener("click", (e) => {
 });
 
 filterEl.addEventListener("change", render);
+monthEl.addEventListener("change", render);
+
+// ---------- Month dropdown ----------
+function buildMonthOptions() {
+  const selected = monthEl.value || "all";
+  const year = new Date().getFullYear();
+  const keys = new Set();
+
+  // Indha varushathoda ella 12 months
+  for (let m = 1; m <= 12; m++) keys.add(`${year}-${String(m).padStart(2, "0")}`);
+  // Data irukkura vera months (pazhaya varusham-um)
+  transactions.forEach((t) => keys.add(t.date.slice(0, 7)));
+
+  const sorted = [...keys].sort().reverse();
+  monthEl.innerHTML = '<option value="all">All time</option>';
+  sorted.forEach((key) => {
+    const [y, m] = key.split("-").map(Number);
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = new Date(y, m - 1, 1).toLocaleString("en-IN", { month: "long", year: "numeric" });
+    monthEl.appendChild(opt);
+  });
+  monthEl.value = [...monthEl.options].some((o) => o.value === selected) ? selected : "all";
+}
+
+function inSelectedMonth() {
+  const month = monthEl.value;
+  return transactions.filter((t) => month === "all" || t.date.startsWith(month));
+}
 
 // ---------- Render ----------
 function render() {
-  const income = sum("income"), expense = sum("expense");
+  buildMonthOptions();
+  const monthData = inSelectedMonth();
+
+  const income = sum(monthData, "income"), expense = sum(monthData, "expense");
   $("income").textContent = rupee(income);
   $("expense").textContent = rupee(expense);
   $("balance").textContent = rupee(income - expense);
 
   const f = filterEl.value;
-  const shown = transactions
+  const shown = monthData
     .filter((t) => f === "all" || t.type === f)
     .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 
@@ -110,18 +142,21 @@ function render() {
     li.querySelector("small").textContent = `${t.category} • ${t.date}`;
     listEl.appendChild(li);
   });
+  emptyEl.textContent = monthEl.value === "all"
+    ? "Innum transaction illa. Mela oru entry add pannunga."
+    : "Indha month-la transaction illa.";
   emptyEl.style.display = shown.length ? "none" : "block";
-  drawChart();
+  drawChart(monthData);
 }
 
-function sum(type) {
-  return transactions.filter((t) => t.type === type).reduce((s, t) => s + t.amount, 0);
+function sum(list, type) {
+  return list.filter((t) => t.type === type).reduce((s, t) => s + t.amount, 0);
 }
 
 // ---------- Chart ----------
-function drawChart() {
+function drawChart(list) {
   const totals = {};
-  transactions.filter((t) => t.type === "expense")
+  list.filter((t) => t.type === "expense")
     .forEach((t) => (totals[t.category] = (totals[t.category] || 0) + t.amount));
   const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
 
@@ -150,12 +185,13 @@ function drawChart() {
   });
 }
 
-// ---------- CSV export ----------
+// ---------- CSV export (select panna month data) ----------
 $("csvBtn").addEventListener("click", () => {
-  if (!transactions.length) return (errorEl.textContent = "Export panna data illa.");
+  const data = inSelectedMonth();
+  if (!data.length) return (errorEl.textContent = "Export panna data illa.");
   const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
   const rows = [["Date", "Title", "Type", "Category", "Amount"]]
-    .concat(transactions.map((t) => [t.date, t.title, t.type, t.category, t.amount]));
+    .concat(data.map((t) => [t.date, t.title, t.type, t.category, t.amount]));
   const csv = rows.map((r) => r.map(esc).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
