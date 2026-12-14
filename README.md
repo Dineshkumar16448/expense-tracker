@@ -28,10 +28,16 @@ A simple and responsive expense tracker built with HTML, CSS and vanilla JavaScr
 1. Clone the repository: `git clone https://github.com/Dineshkumar16448/expense-tracker.git`
 2. Open `index.html` in your browser
 
+## React Version
+
+This project was also rebuilt in React with reusable components and custom hooks:
+
+- Live: https://expense-tracker-react-mauve-three.vercel.app
+- Code: https://github.com/Dineshkumar16448/expense-tracker-react
+
 ## Future Improvements
 
 - Budget limits per category
-- React version
 - Backend with user login (Node.js + MongoDB)
 
 ## Author
